@@ -1,0 +1,54 @@
+---
+title: Research Direction
+blurb: Key video-grounding finding, paper story, method candidates for AAAI, and next fine-tuning experiment
+---
+
+## Key Finding
+
+> **Frontier VLMs answer video questions from language priors.** Adding video frames provides no accuracy gain on questions that objectively require watching the video (n=233, restricted to `verified_modality ∈ {temporal, semantic}`).
+
+| Model | mf=0 (text-only) | mf=best (video) | Δ |
+|---|---|---|---|
+| qwen3-vl-235b | 77.3% | 77.3% (mf=0) | 0.0 pp |
+| gpt-4o | 69.5% | 69.5% (mf=0) | 0.0 pp |
+| claude-sonnet-4-6 | 75.5% | 75.5% (mf=0) | 0.0 pp |
+| gemini-2.5-flash | 74.6% | 73.4% (mf=8) | −1.2 pp |
+
+Confirmed clean of the black-frame confound (GPT-4o text-only vs black-frame: 79.2% vs 80.1%, Δ = 0.9 pp — negligible).
+
+## Paper Story
+
+The paper's spine is a **video-grounding failure on paired behavioral judgment** — a domain-specific failure mode distinct from the crowded temporal-reasoning-in-VLMs literature (TempCompass, TRAVL, Grounded-VideoLLM, VCD, etc.). Frontier models do not distinguish correct from wrong caregiver behaviour by watching the video; they answer from language priors. Our paired BHV/REC clips are the unique dataset asset that makes this measurable and addressable.
+
+**Target venue:** AAAI main track. Fallback: CHIL / ML4H.
+
+## Method Candidates
+
+<MethodCard label="A" title="Counterfactual-pair fine-tuning" recommended cost="2–3 days GPU training" venue="AAAI main track">
+  Fine-tune Qwen3-VL-8B using matched BHV/REC clip pairs as counterfactual negatives. For a question about the BHV clip, the model also sees the matched REC clip and must give the *opposite* answer on questions where they differ. Unlike VCD (shuffled clips, which destroy temporal order) or random-mismatched fine-tuning (trivial scene change), the contrast is same scene / same setting / different caregiver behavior — exactly the semantic axis we want the model to learn. **Defensible novelty:** "paired counterfactual supervision for behavioral video-grounding."
+</MethodCard>
+
+<MethodCard label="B" title="Paired-contrast at inference" cost="Days (prompt engineering)" venue="ML4H / CHIL — or ablation inside Flavour A">
+  No training required. The model sees both BHV and REC frames simultaneously (separated by a boundary marker) and must give different answers for the same question. Training-free methods in the literature (T*, LeAdQA, GroundVTS, MERIT) all operate on single clips — none use paired-counterfactual presentation. Best used as an ablation that strengthens the Flavour A AAAI paper.
+</MethodCard>
+
+<MethodCard label="1" title="Inference-time evidence-grounding" cost="Hours (prompt only)" venue="ML4H / workshop track">
+  The prompt requires the model to cite specific frame indices as evidence before committing to an answer. Makes video-use measurable: we can verify whether cited frames are relevant and whether the same frames appear on unrelated questions. Low novelty ceiling — reviewers will label it "elaborate CoT." Honest scope: workshop or ML4H, not AAAI standalone.
+</MethodCard>
+
+<MethodCard label="C" title="Clinical RAG" cost="Weeks (guideline KB curation)" venue="CHIL / ML4H">
+  At inference: classify the observed scenario (e.g., "wandering incident"), retrieve the relevant dementia-care guideline from a curated KB, then reason about whether the caregiver action follows the guideline. Novel in using domain-specific clinical guidelines as retrieval scaffolds — no prior video-grounding method does this. Better fit as a system paper (CHIL / ML4H) than a methods paper (AAAI).
+</MethodCard>
+
+## Next Experiment
+
+We will fine-tune **Qwen3-VL-235B** with a mismatched-video training objective. During training, half the examples use the correct clip for the question; the other half use a randomly sampled clip from the dataset. The training loss forces the model to produce the correct answer only when the video matches, and to shift or refuse when the clip is irrelevant. This directly punishes the language-prior behavior measured in our ablation and constitutes a **novel training objective** — distinct from VCD (shuffled clips), TRAVL, T*, and other methods, none of which use semantically similar but randomly mismatched clips as negatives.
+
+### Success criteria
+
+| Criterion | Target |
+|---|---|
+| Video-dependence: `mf=0 acc < mf=8 acc` | Must hold post-fine-tune (unlike all frontier baselines) |
+| Accuracy gain on `temporal + semantic` items | ≥ 5 pp over pre-fine-tune baseline |
+| Pair-consistency (same-letter rate on BHV/REC pairs) | Drop from 54–66% to ≤ 40% |
+| Position bias (A-preference) | Reduced vs baseline |
