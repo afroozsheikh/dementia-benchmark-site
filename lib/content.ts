@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
 import { compileMDX } from 'next-mdx-remote/rsc'
+import remarkGfm from 'remark-gfm'
 import { mdxComponents } from '@/components/mdx-components'
 
 export interface Section {
@@ -30,7 +31,7 @@ export async function loadSections(): Promise<Section[]> {
       const { content } = await compileMDX({
         source: body,
         components: mdxComponents,
-        options: { parseFrontmatter: false },
+        options: { parseFrontmatter: false, mdxOptions: { remarkPlugins: [remarkGfm] } },
       })
 
       return {

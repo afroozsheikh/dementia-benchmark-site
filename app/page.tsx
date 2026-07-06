@@ -26,6 +26,14 @@ export default async function Home() {
         <p className="text-slate-400 text-sm mt-3">
           VLM evaluation on caregiver behaviour&nbsp;·&nbsp;Afrouz Sheikholeslami&nbsp;·&nbsp;updated {lastUpdated}
         </p>
+        <a
+          href="https://www.overleaf.com/read/xdhpgmxcnhxg#5229db"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block mt-3 text-xs text-sky-400 hover:text-sky-300 underline underline-offset-2"
+        >
+          Paper draft (Overleaf) →
+        </a>
       </header>
 
       {/* Stats */}
