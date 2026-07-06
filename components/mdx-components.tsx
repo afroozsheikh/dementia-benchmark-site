@@ -1,6 +1,8 @@
 import type { MDXComponents } from 'mdx/types'
+import { MethodCard } from '@/components/MethodCard'
 
 export const mdxComponents: MDXComponents = {
+  MethodCard,
   h2: ({ children }) => (
     <h2 className="text-xl font-semibold text-slate-100 mt-6 mb-3 pb-1 border-b border-slate-700">
       {children}
