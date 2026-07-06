@@ -9,7 +9,7 @@ export interface Section {
   order: string
   title: string
   blurb: string
-  content: React.ReactElement
+  children: React.ReactElement
 }
 
 const contentDir = path.join(process.cwd(), 'content')
@@ -23,7 +23,7 @@ export async function loadSections(): Promise<Section[]> {
   return Promise.all(
     files.map(async (filename, i) => {
       const slug = filename.replace(/\.mdx$/, '').replace(/^\d+-/, '')
-      const order = String(i + 1).padStart(2, '0')
+      const order = filename.match(/^(\d+)/)?.[1].padStart(2, '0') ?? String(i + 1).padStart(2, '0')
       const raw = fs.readFileSync(path.join(contentDir, filename), 'utf-8')
       const { content: body, data: frontmatter } = matter(raw)
 
@@ -38,7 +38,7 @@ export async function loadSections(): Promise<Section[]> {
         order,
         title: frontmatter.title as string,
         blurb: frontmatter.blurb as string,
-        content,
+        children: content,
       }
     })
   )

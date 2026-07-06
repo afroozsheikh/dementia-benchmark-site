@@ -22,6 +22,11 @@ export const mdxComponents: MDXComponents = {
   td: ({ children }) => (
     <td className="px-3 py-2 border-b border-slate-800 text-slate-300">{children}</td>
   ),
+  pre: ({ children }) => (
+    <pre className="bg-slate-900 border border-slate-700 rounded-lg p-4 overflow-x-auto my-4 text-sm font-mono">
+      {children}
+    </pre>
+  ),
   code: ({ children }) => (
     <code className="text-sky-300 bg-slate-900 px-1.5 py-0.5 rounded text-xs font-mono">
       {children}
