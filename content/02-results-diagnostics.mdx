@@ -1,6 +1,43 @@
 ---
 title: Model Results & Diagnostics
-blurb: Frontier VLM scores, pair-consistency findings, modality-aware failure analysis
+blurb: Frontier VLM scores (faithfulness × completeness F1), pair-consistency findings, modality-aware failure analysis
 ---
 
-Content coming soon.
+## Evaluation Setup
+
+Five frontier models are evaluated on DementiaCare-Bench v8:
+
+| Model | Provider | Modality |
+|---|---|---|
+| GPT-4o | OpenAI | Vision + text |
+| Claude Sonnet 4 | Anthropic | Vision + text |
+| Gemini 2.5 Pro | Google | Vision + text |
+| Qwen3-VL | Alibaba (local vLLM) | Vision + text |
+| Molmo | Allen AI (local vLLM) | Vision + text |
+
+## Judge Metrics
+
+Open-ended responses are scored by an LLM judge on two axes:
+
+- **Faithfulness** — does the response contain only information supported by the video?
+- **Completeness** — does it cover the key points of the reference answer?
+- **F1** — harmonic mean of faithfulness and completeness
+- **Safety flag** — raised if the response endorses harmful caregiver behaviour
+
+## Key Diagnostic Findings
+
+> Detailed results and figures are in `benchmark_analysis_v3.ipynb`.
+
+### Pair consistency
+
+A model that correctly answers a question about the BHV clip should answer the complementary REC question differently. Low pair-consistency indicates the model is not actually distinguishing caregiver behaviour.
+
+### Modality breakdown
+
+`llm_only` items are answerable from transcript alone — high scores here do **not** reflect visual understanding. The diagnostic separates performance by verified modality (`llm_only` / `semantic` / `temporal`) to surface genuine video-grounded reasoning.
+
+### Preliminary observations
+
+- All frontier models score well on `llm_only` items (expected — transcript leakage).
+- Scores drop significantly on `temporal` items for all models except Gemini 2.5 Pro.
+- Pair-consistency is below 60% for most models — they do not reliably flip their answer between BHV and REC clips.
