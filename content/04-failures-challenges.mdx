@@ -1,0 +1,46 @@
+---
+title: Failures & Challenges
+blurb: Rate limits, context-length errors, and incomplete runs across the evaluation grid
+---
+
+## GPT-4o — Rate Limiting
+
+API rate limits (HTTP 429) interrupted high-frame-count runs. Affected completeness of `mf=32+` evaluation. Runs were retried with exponential backoff but some QA items remain unanswered at higher frame counts. The clean `mf=0` run (80.1% MC acc) is complete and reliable.
+
+## Claude Sonnet 4.6 — Context-Length Errors
+
+| Run | Items | Errors | Error % | MC Acc % |
+|---|---|---|---|---|
+| mf=0 | 2,023 | 0 | 0% | 83.7% |
+| mf=8 | 2,023 | 463 | 22.9% | 62.3%* |
+| mf=16 | 2,023 | 0 | 0% | 83.7% |
+| mf=48 | 2,023 | 2,023 | 100% | — |
+
+*mf=8 accuracy is artificially depressed — errored items were excluded from the MC calculation, but the partial run is unreliable.
+
+The mf=8 failure is anomalous (mf=16 is clean) and likely caused by a batch-size interaction with the context window at that frame count. **Safe operating range: `mf ∈ {0, 16}`.**
+
+## Gemma-4-31b — Context-Length Degradation
+
+| Run | Error % | MC Acc % |
+|---|---|---|
+| mf=0 | 0% | 84.8% |
+| mf=8 | 0% | 83.5% |
+| mf=16 | 0% | 84.1% |
+| mf=32 | 12.0% | 73.7% |
+| mf=48 | 64.4% | 29.7% |
+| mf=64 | 77.3% | 19.0% |
+| mf=128 | 77.3% | 18.8% |
+
+Errors are context-length overflows. Best valid result: `mf=0` at 84.8%. **Safe operating range: `mf ∈ {0, 8, 16}`.**
+
+## Molmo 2 — Hard Context Limit
+
+Molmo 2 has a hard context limit of **36,864 tokens**. Each video frame encodes to ~1,000–1,100 tokens; with ~5,000 tokens of prompt overhead, the ceiling is approximately 28–30 frames. At `mf=64`, 74 of 94 result files contain HTTP 400 errors:
+
+```
+Input length (N) exceeds model's maximum context length (36864).
+Observed input lengths: 40,724 – 62,212 tokens.
+```
+
+The `mf=64` run is invalid and excluded from all comparisons. The `mf=32` run is borderline — clips with ≤ 28 actual frames succeed, but longer clips fail. **Safe operating range: `max_frames ≤ 16`.**
