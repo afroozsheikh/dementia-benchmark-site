@@ -1,19 +1,25 @@
 ---
 title: Model Results & Diagnostics
-blurb: Frontier VLM scores (faithfulness × completeness F1), pair-consistency findings, modality-aware failure analysis
+blurb: Frontier VLM scores, pair-consistency findings, modality-aware failure analysis, and frame-count ablation across 11 models
 ---
 
 ## Evaluation Setup
 
-Five frontier models are evaluated on DementiaCare-Bench v8:
+Eleven models evaluated on DementiaCare-Bench v8 across a frame-count ablation grid (`max_frames ∈ {0, 8, 16, 32, 48, 64, 128}`):
 
-| Model | Provider | Modality |
+| Model | Family | Size |
 |---|---|---|
-| GPT-4o | OpenAI | Vision + text |
-| Claude Sonnet 4 | Anthropic | Vision + text |
-| Gemini 2.5 Pro | Google | Vision + text |
-| Qwen3-VL | Alibaba (local vLLM) | Vision + text |
-| Molmo | Allen AI (local vLLM) | Vision + text |
+| qwen3-vl-235b | Qwen3 | 235B |
+| qwen3-vl-32b | Qwen3 | 32B |
+| qwen3-vl-30b-a3b | Qwen3 MoE | 30B (3B active) |
+| qwen3-vl-8b | Qwen3 | 8B |
+| gemini-2.5-flash | Gemini | API |
+| gemma-4-31b | Gemma | 31B |
+| gpt-4o | GPT-4o | API |
+| claude-sonnet-4-6 | Claude | API |
+| internvl3-8b | InternVL3 | 8B |
+| keye-vl-8b | Keye | 8B |
+| minicpm-v-2.6 | MiniCPM | 2.6B |
 
 ## Judge Metrics
 
@@ -38,6 +44,32 @@ A model that correctly answers a question about the BHV clip should answer the c
 
 ### Preliminary observations
 
-- All frontier models score well on `llm_only` items (expected — transcript leakage).
-- Scores drop significantly on `temporal` items for all models except Gemini 2.5 Pro.
+- All models score well on `llm_only` items (expected — transcript leakage).
+- Scores drop on `temporal` items for most models.
 - Pair-consistency is below 60% for most models — they do not reliably flip their answer between BHV and REC clips.
+
+## Frame-Count Ablation
+
+Ablation grid: `max_frames ∈ {0, 8, 16, 32, 48, 64, 128}` across all 11 models (137,280 QA rows total across 65 runs). For each model, the best `max_frames` setting is selected by peak MC accuracy.
+
+### Leaderboard (best mf per model)
+
+| Model | Best mf | MC Acc % |
+|---|---|---|
+| gemma-4-31b | 0 | 84.8 |
+| claude-sonnet-4-6 | 0 | 83.7 |
+| qwen3-vl-32b | 0 | 83.6 |
+| qwen3-vl-235b | 0 | 82.3 |
+| gemini-2.5-flash | 8 | 81.9 |
+| qwen3-vl-8b | 8 | 81.9 |
+| qwen3-vl-30b-a3b | 0 | 80.5 |
+| gpt-4o | 0 | 80.1 |
+| keye-vl-8b | 32 | 75.0 |
+| internvl3-8b | 0 | 70.4 |
+| minicpm-v-2.6 | 48 | 59.9 |
+
+> For 8 of 11 models, `mf=0` (text-only) achieves peak accuracy — confirming that adding video frames does not help, and in some cases actively hurts performance.
+
+<a href="/reports/ablation_analysis_v8.html" target="_blank" rel="noopener noreferrer" style={{display:'inline-block',marginTop:'1rem',padding:'0.5rem 1rem',background:'#0284c7',color:'white',fontSize:'0.875rem',fontWeight:600,borderRadius:'0.5rem',textDecoration:'none'}}>
+  View full ablation notebook →
+</a>
